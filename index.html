@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Prediction</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 450px; }
+        h2 { text-align: center; color: #333; }
+        label { display: block; margin-top: 10px; font-weight: 600; color: #555; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 6px; }
+        button { width: 100%; padding: 12px; background-color: #2c3e50; color: white; border: none; border-radius: 6px; margin-top: 20px; cursor: pointer; }
+        button:hover { background-color: #1a252f; }
+        
+        .result-box { margin-top: 25px; text-align: center; padding: 15px; background: #e8f5e9; border-radius: 8px; border: 1px solid #c8e6c9; }
+        .result-text { font-size: 1.5em; font-weight: bold; color: #2e7d32; }
+        
+        /* Graph Container */
+        .chart-container { margin-top: 20px; width: 100%; height: 250px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🚀 Exam Score Predictor</h2>
+        <form action="/predict" method="POST">
+            <label>Attendance (%)</label>
+            <input type="number" name="attendance" placeholder="85" required>
+
+            <label>Hours Studied</label>
+            <input type="number" name="hours_studied" placeholder="20" required>
+
+            <label>Previous Score</label>
+            <input type="number" name="previous_scores" placeholder="75" required>
+
+            <label>Tutoring Sessions</label>
+            <input type="number" name="tutoring_sessions" placeholder="1" required>
+
+            <label>Physical Activity (Hrs/Week)</label>
+            <input type="number" name="physical_activity" placeholder="3" required>
+
+            <label>Sleep Hours</label>
+            <input type="number" name="sleep_hours" placeholder="7" required>
+
+            <label>Access to Resources</label>
+            <select name="access_to_resources">
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <label>Parental Involvement</label>
+            <select name="parental_involvement">
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <button type="submit">Predict Score</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result-box">
+            <div>Predicted Score:</div>
+            <div class="result-text">{{ prediction_text }}%</div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="scoreChart"></canvas>
+        </div>
+
+        <script>
+            // Get data from Flask
+            var studentScore = {{ prediction_score }};
+            var classAvg = {{ class_average }};
+
+            var ctx = document.getElementById('scoreChart').getContext('2d');
+            var myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Your Score', 'Class Average'],
+                    datasets: [{
+                        label: 'Exam Scores',
+                        data: [studentScore, classAvg],
+                        backgroundColor: [
+                            'rgba(46, 125, 50, 0.7)',  // Green for student
+                            'rgba(54, 162, 235, 0.5)'   // Blue for average
+                        ],
+                        borderColor: [
+                            'rgba(46, 125, 50, 1)',
+                            'rgba(54, 162, 235, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        </script>
+        {% endif %}
+    </div>
+
+</body>
+</html>
